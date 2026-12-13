@@ -3,43 +3,574 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kitchen Sync: Shared Grocery</title>
+  <title>Kitchen Sync — Shared Groceries, Multi-Store Lists &amp; Cook Mode for iPhone</title>
+  <meta name="description" content="Shared multi-store grocery lists, recipe-to-list quantity merging, on-device cookbook OCR, and step-by-step cook mode timers — powered privately by iCloud with up to 5 partners joining free." />
   <style>
-    :root { --bg: #f8fafc; --top: #fffdf8; --card: #ffffff; --ink: #1e293b; --muted: #64748b; --gold: #d59b32; --gold-deep: #b7791f; --border: #e2e8f0; }
+    :root {
+      --bg: #f8fafc;
+      --top: #fffdf8;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --ink-soft: #334155;
+      --muted: #64748b;
+      --gold: #d59b32;
+      --gold-deep: #b7791f;
+      --gold-soft: rgba(213, 155, 50, 0.14);
+      --blue-bg: #eef4fb;
+      --blue-border: #cbddf2;
+      --blue-text: #1e4e8c;
+      --produce-bg: #eef8f2;
+      --produce-fg: #2f6f4e;
+      --produce-border: #cbe8d7;
+      --dairy-bg: #eff5fc;
+      --dairy-fg: #255b96;
+      --dairy-border: #cfe0f5;
+      --border: #e2e8f0;
+      --shadow: 0 12px 34px rgba(30, 41, 59, 0.06);
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; background: linear-gradient(180deg, var(--top) 0%, var(--bg) 320px); color: var(--ink); line-height: 1.6; }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; }
-    .kicker { font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-deep); margin-bottom: 8px; }
-    h1 { font-size: 34px; line-height: 1.15; margin: 0 0 12px; letter-spacing: -.03em; }
-    .lead { font-size: 17px; color: var(--muted); margin: 0 0 28px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px 24px; box-shadow: 0 8px 26px rgba(30,41,59,.05); margin-bottom: 18px; }
-    .card h2 { font-size: 18px; margin: 0 0 8px; }
-    .card p { margin: 0 0 10px; color: var(--muted); }
-    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-    a.btn { display: inline-block; padding: 11px 18px; border-radius: 12px; font-weight: 600; text-decoration: none; border: 1px solid var(--border); background: var(--card); color: var(--ink); }
-    a.btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
-    footer { margin-top: 40px; font-size: 13px; color: var(--muted); }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--top) 0%, var(--bg) 520px);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 253, 248, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      font-size: 13px;
+      color: var(--gold-deep);
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--ink);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      box-shadow: 0 4px 12px rgba(30, 41, 59, 0.16);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .nav-links a { text-decoration: none; transition: color 0.15s ease; }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* Hero */
+    .hero {
+      padding: 54px 0 48px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold-deep);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(34px, 4.8vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      margin: 0 0 18px;
+      color: var(--ink);
+    }
+    .lead {
+      font-size: 18px;
+      color: var(--muted);
+      margin: 0 0 28px;
+      max-width: 560px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn.primary {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .btn.gold {
+      background: var(--gold);
+      color: #ffffff;
+      border-color: var(--gold);
+    }
+    .hero-note {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Phone Mockup */
+    .phone {
+      background: var(--top);
+      border: 8px solid var(--ink);
+      border-radius: 36px;
+      padding: 16px 14px 18px;
+      box-shadow: 0 26px 60px rgba(30, 41, 59, 0.16);
+      max-width: 340px;
+      margin: 0 auto;
+    }
+    .phone-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .phone-brand {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--gold-deep);
+    }
+    .sync-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 9px;
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-text);
+    }
+    .store-pills {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .pill.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .aisle-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 14px rgba(30, 41, 59, 0.04);
+    }
+    .aisle-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .aisle-badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .produce-badge { background: var(--produce-bg); color: var(--produce-fg); border: 1px solid var(--produce-border); }
+    .dairy-badge { background: var(--dairy-bg); color: var(--dairy-fg); border: 1px solid var(--dairy-border); }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      font-size: 13px;
+      border-bottom: 1px solid #f8fafc;
+    }
+    .row:last-child { border-bottom: none; }
+    .box {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      border: 1.8px solid #94a3b8;
+      flex-shrink: 0;
+    }
+    .box.done {
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+    .qty { font-size: 11px; font-weight: 700; color: var(--gold-deep); margin-left: auto; }
+    .trip-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .trip-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+    .track { height: 7px; border-radius: 999px; background: #f1f5f9; overflow: hidden; }
+    .fill { width: 62%; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-deep)); border-radius: 999px; }
+
+    /* Trust Strip */
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 12px 0 56px;
+    }
+    .trust-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .trust-card strong { display: block; font-size: 16px; margin-bottom: 4px; }
+    .trust-card span { font-size: 14px; color: var(--muted); }
+
+    /* Sections */
+    .section-head {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 34px;
+    }
+    .section-head h2 {
+      font-size: clamp(26px, 3.4vw, 36px);
+      letter-spacing: -0.025em;
+      margin: 0 0 10px;
+    }
+    .section-head p { margin: 0; color: var(--muted); font-size: 16px; }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 68px;
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .icon-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--gold-soft);
+      color: var(--gold-deep);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      margin-bottom: 14px;
+    }
+    .feature-card h3 { font-size: 17px; margin: 0 0 8px; }
+    .feature-card p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 68px;
+    }
+    .price-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .price-card.featured {
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, #fffdf8 0%, #ffffff 100%);
+    }
+    .promo-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold-deep);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 6px 0 8px;
+    }
+    .price-big { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; }
+    .price-struck { font-size: 18px; color: var(--muted); text-decoration: line-through; font-weight: 600; }
+    .price-sub { font-size: 14px; color: var(--muted); margin: 0 0 18px; }
+    .check-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: 14px; color: var(--ink-soft); }
+    .check-list li::before { content: "✓ "; color: var(--gold-deep); font-weight: 800; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 30px 0 48px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-links a { text-decoration: none; font-weight: 600; }
+    .footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-top: 34px; text-align: center; }
+      .lead { margin-left: auto; margin-right: auto; }
+      .cta-row { justify-content: center; }
+      .trust-grid, .feature-grid, .pricing-grid { grid-template-columns: 1fr; }
+      .nav-links { gap: 12px; font-size: 13px; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="kicker">Kitchen Sync</div>
-    <h1>Your Kitchen, Effortlessly in Sync</h1>
-    <p class="lead">Shared household groceries, repeatable recipes, private iCloud sync, and on-device Apple Intelligence — built exclusively for iPhone.</p>
-    <div class="card">
-      <h2>Private by Design</h2>
-      <p>Your grocery lists, recipes, and ingredient preferences live in your private iCloud account. No third-party accounts, no ads, and no tracking.</p>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="./">
+        <span class="brand-mark">&#127859;</span>
+        <span>KITCHEN SYNC</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="support/">Support</a>
+        <a href="privacy/">Privacy</a>
+      </nav>
     </div>
-    <div class="card">
-      <h2>Owner-Pays Household Sharing</h2>
-      <p>With Kitchen Sync Plus, one upgrade lets you share your household list with up to 5 partners via iCloud — partners join and edit completely free.</p>
-    </div>
-    <div class="links">
-      <a class="btn primary" href="support/">Support</a>
-      <a class="btn" href="privacy/">Privacy Policy</a>
-      <a class="btn" href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use (Apple EULA)</a>
-    </div>
-    <footer>&copy; 2026 Kitchen Sync. All rights reserved.</footer>
-  </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Native iOS &middot; Zero-Account iCloud Sync</div>
+        <h1>Your Kitchen, Effortlessly in Sync.</h1>
+        <p class="lead">
+          Coordinate multi-store grocery runs, merge recipe ingredients automatically, scan printed cookbooks on-device, and cook step-by-step with Dynamic Island timers.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="#pricing">See Kitchen Sync Plus</a>
+          <a class="btn" href="support/">How It Works &amp; FAQ</a>
+        </div>
+        <div class="hero-note">
+          Built for iPhone, iPad &amp; Apple Watch &middot; Owner-pays household sharing (up to 5 partners join free).
+        </div>
+      </div>
+
+      <div class="phone" aria-label="Kitchen Sync App Preview">
+        <div class="phone-top">
+          <span class="phone-brand">KITCHEN SYNC</span>
+          <span class="sync-pill">&#9729; Synced &middot; Sarah</span>
+        </div>
+        <div class="store-pills">
+          <span class="pill active">All 8</span>
+          <span class="pill">Trader Joe's 5</span>
+          <span class="pill">Costco 3</span>
+        </div>
+        <div class="trip-bar">
+          <div class="trip-meta">
+            <span>5 of 8 picked up</span>
+            <span style="color: var(--gold-deep);">62%</span>
+          </div>
+          <div class="track"><div class="fill"></div></div>
+        </div>
+        <div class="aisle-card">
+          <div class="aisle-head">
+            <span>Produce</span>
+            <span class="aisle-badge produce-badge">2</span>
+          </div>
+          <div class="row"><span class="box"></span><span>Honeycrisp Apples</span><span class="qty">4</span></div>
+          <div class="row"><span class="box"></span><span>Avocados</span><span class="qty">3</span></div>
+        </div>
+        <div class="aisle-card">
+          <div class="aisle-head">
+            <span>Dairy</span>
+            <span class="aisle-badge dairy-badge">2</span>
+          </div>
+          <div class="row"><span class="box"></span><span>Oat Milk</span><span class="qty">2</span></div>
+          <div class="row"><span class="box done"></span><span style="text-decoration: line-through; color: var(--muted);">Greek Yogurt</span><span class="qty">32 oz</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust-grid">
+      <div class="trust-card">
+        <strong>Owner-Pays Household Sharing</strong>
+        <span>One Kitchen Sync Plus upgrade covers up to 5 partners via Apple iCloud. Partners join and edit 100% free.</span>
+      </div>
+      <div class="trust-card">
+        <strong>Zero Accounts. Zero Tracking.</strong>
+        <span>Your lists, recipes, and cooking photos stay inside your private iCloud container — never on our servers.</span>
+      </div>
+      <div class="trust-card">
+        <strong>Freeze-on-Lapse Promise</strong>
+        <span>We never hold your recipes or active shared household hostage in read-only mode, even if a plan lapses.</span>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="section-head">
+        <h2>Everything Apple Reminders Wishes It Had</h2>
+        <p>Designed around how real households plan meals, split store runs, and cook dinner together across iPhone, iPad, and Apple Watch.</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="icon-badge">&#127978;</div>
+          <h3>Multi-Store &amp; Custom Aisles</h3>
+          <p>Filter between Costco, Trader Joe's, and Target. Kitchen Sync learns your preferred store and tracks your live shopping progress right on Lock Screen &amp; Dynamic Island.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-badge">&#9201;</div>
+          <h3>Pro Cook Mode &amp; iPad Split</h3>
+          <p>Swipe distraction-free step cards — with docked checkable ingredients on iPad — and start 1-tap timers pinned to your Dynamic Island, Lock Screen, and Apple Watch.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-badge">&#128247;</div>
+          <h3>Cookbook &amp; Screenshot OCR</h3>
+          <p>Snap printed cookbook pages or share recipe screenshots straight from Photos. On-device Vision OCR works privately on every iPhone and iPad.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-badge">&#10133;</div>
+          <h3>Smart Quantity Merging</h3>
+          <p>Adding two recipes that both call for onions or broth? Kitchen Sync combines compatible units cleanly instead of creating duplicates.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-badge">&#127908;</div>
+          <h3>Siri, Voice &amp; Paste</h3>
+          <p>Tell Siri &ldquo;Add groceries in Kitchen Sync&rdquo;, speak an entire list in one breath, or paste a text message to auto-sort items into aisles.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-badge">&#8986;</div>
+          <h3>Widgets &amp; Apple Watch</h3>
+          <p>Check off items right from interactive Home Screen widgets or your wrist on Apple Watch, plus restock favorites in one tap from Usuals.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="section-head">
+        <h2>Honest Pricing. No Subscription Trap.</h2>
+        <p>Start free with generous core features, test Plus tools on the house, and lock in Lifetime at our launch price.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="promo-tag">Free Forever</div>
+          <h3>Kitchen Sync Free</h3>
+          <div class="price-row">
+            <span class="price-big">$0</span>
+          </div>
+          <p class="price-sub">Everything a solo cook needs to organize groceries and favorite recipes on iPhone &amp; iPad.</p>
+          <ul class="check-list">
+            <li>Unlimited grocery items with 350+ auto-sorted aisles</li>
+            <li>1 custom store filter + Voice, Siri &amp; Quick Add ghost-text</li>
+            <li>Up to 15 saved recipes with Safari Share import &amp; iPad view</li>
+            <li>Smart quantity merging &amp; pantry staple skipping</li>
+            <li>3 free cookbook OCR scans + 2 free Pro Cook Mode sessions</li>
+            <li>Join any shared household as a partner completely free</li>
+          </ul>
+        </div>
+
+        <div class="price-card featured">
+          <div class="promo-tag">Launch Promo &middot; Best Value</div>
+          <h3>Kitchen Sync Plus</h3>
+          <div class="price-row">
+            <span class="price-big">$9.99</span>
+            <span class="price-struck">$19.99</span>
+          </div>
+          <p class="price-sub">One-time Lifetime unlock (same price as 1 year), or choose $9.99/yr with a 7-day trial &middot; $1.99/mo.</p>
+          <ul class="check-list">
+            <li>Share live via iCloud with up to 5 household partners free</li>
+            <li>Unlimited store lists + per-store custom aisle ordering</li>
+            <li>Unlimited Pro Cook Mode &amp; Shopping Trip Live Activities</li>
+            <li>Interactive Home Screen Widgets &amp; Apple Watch Companion</li>
+            <li>Unlimited saved recipes, cookbook OCR &amp; Apple Intelligence</li>
+            <li>Full access across iPhone, iPad, and Apple Watch</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>&copy; 2026 Kitchen Sync. Built with care for real households.</div>
+      <div class="footer-links">
+        <a href="support/">Support &amp; FAQ</a>
+        <a href="privacy/">Privacy Policy</a>
+        <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use (Apple EULA)</a>
+      </div>
+    </footer>
+  </main>
 </body>
 </html>
